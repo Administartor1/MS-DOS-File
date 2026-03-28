@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MS-DOS 安装包 | 下载中心</title>
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Consolas", "微软雅黑", sans-serif;
+        }
+        body {
+            min-height: 100vh;
+            background: #121212;
+            background-image: linear-gradient(rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.8)), url(https://picsum.photos/1920/1080?grayscale);
+            background-size: cover;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .download-card {
+            width: 100%;
+            max-width: 500px;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid #00ff00;
+            border-radius: 12px;
+            padding: 40px 30px;
+            box-shadow: 0 0 30px rgba(0, 255, 0, 0.2);
+            color: #fff;
+            text-align: center;
+        }
+        .card-title {
+            color: #00ff00;
+            font-size: 28px;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+        .card-subtitle {
+            color: #cccccc;
+            font-size: 14px;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px dashed #333;
+        }
+        .file-info {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin-bottom: 35px;
+            color: #999;
+            font-size: 13px;
+        }
+        .file-info i {
+            color: #00ff00;
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+        .download-btn {
+            display: inline-block;
+            padding: 15px 40px;
+            background: linear-gradient(135deg, #009900, #00ff00);
+            color: #000;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.3);
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+        .download-btn i {
+            margin-right: 8px;
+        }
+        .download-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 25px rgba(0, 255, 0, 0.5);
+            background: linear-gradient(135deg, #00ff00, #00cc00);
+        }
+        .download-btn:active {
+            transform: translateY(0);
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.3);
+        }
+        .card-footer {
+            margin-top: 30px;
+            color: #666;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="download-card">
+        <h1 class="card-title"><i class="fas fa-terminal"></i> MS-DOS</h1>
+        <p class="card-subtitle">经典DOS环境安装包 | 纯净无捆绑</p>
+        <div class="file-info">
+            <div>
+                <i class="fas fa-file-archive"></i>
+                <p>压缩包格式</p>
+            </div>
+            <div>
+                <i class="fas fa-download"></i>
+                <p>单次直接下载</p>
+            </div>
+            <div>
+                <i class="fas fa-shield-alt"></i>
+                <p>纯净无插件</p>
+            </div>
+        </div>
+        <!-- 关键修改：用 fetch + blob 实现直接下载，不跳转页面 -->
+        <button class="download-btn" onclick="startDownload()">
+            <i class="fas fa-cloud-download-alt"></i>立即下载
+        </button>
+        <p class="card-footer">© 2025 MS-DOS 下载站 | 复古经典 · 简易可用</p>
+    </div>
+
+    <script>
+        async function startDownload() {
+            const btn = document.querySelector('.download-btn');
+            btn.disabled = true;
+            btn.textContent = '准备下载...';
+            
+            try {
+                // 从文叔叔页面获取真实下载直链
+                const res = await fetch('https://c.wss.ink/f/jitfppvbhut');
+                const html = await res.text();
+                const match = html.match(/https:\/\/[^\"]*MS-DOS\.zip/);
+                
+                if (!match) throw new Error('无法获取下载链接');
+                
+                const fileUrl = match[0];
+                const fileRes = await fetch(fileUrl);
+                const blob = await fileRes.blob();
+                
+                // 创建临时链接并触发下载
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'MS-DOS.zip';
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+                
+                btn.textContent = '下载已开始！';
+            } catch (err) {
+                console.error(err);
+                btn.textContent = '下载失败，请重试';
+            } finally {
+                setTimeout(() => {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-cloud-download-alt"></i>立即下载';
+                }, 3000);
+            }
+        }
+    </script>
+</body>
+</html>
